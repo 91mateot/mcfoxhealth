@@ -52,8 +52,8 @@ Tested in `backend/tests/test_scoring.py` (Whoop-proxy calibration + sanity).
 - **Apple Health:** `POST /ingest/health` from HealthAutoExport (backfill script in `backend/scripts/hae_backfill.py`)
 - **Withings:** `POST /ingest/withings` webhook + backfill script
 - **Workouts (dual-source):**
-  - **Hevy (strength/lifting):** daily scheduled poll on the `ingest` Lambda
-    (EventBridge `HevyPoll`, ~1:30am PT) → pulls recent Hevy v1 workouts and
+  - **Hevy (strength/lifting):** 15-minute scheduled poll on the `ingest` Lambda
+    (EventBridge `HevyPoll`, minutes 12/27/42/57) → pulls recent Hevy v1 workouts and
     upserts into the workouts table (`source="hevy"`, `type="Workout"`,
     `strava_id="hevy_<id>"`). Client: `backend/shared/shared/hevy_client.py`;
     handler: `_handle_hevy_sync` in `backend/functions/ingest/handler.py`.

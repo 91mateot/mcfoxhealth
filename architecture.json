@@ -48,7 +48,7 @@
         "POST /ingest/withings",
         "POST /ingest/strava",
         "GET /ingest/strava",
-        "Schedule hevy_poll (daily cron 30 8 * * ? * UTC)",
+        "Schedule hevy_poll (every 15 minutes at 12, 27, 42 and 57 minutes past the hour UTC)",
         "async action=hevy_backfill (or hevy_poll with force_full/reset_watermark)"
       ],
       "writes_tables": ["fitness-health-metrics", "fitness-workouts", "fitness-exercises", "fitness-user-config", "fitness-daily-scores"],
@@ -138,7 +138,7 @@
   ],
   "data_flows": {
     "hevy_ingestion": {
-      "trigger": "IngestFunction hevy_poll daily schedule (or action=hevy_poll); explicit action=hevy_backfill (or hevy_poll with force_full/reset_watermark) for a full re-sync",
+      "trigger": "IngestFunction hevy_poll 15-minute schedule (or action=hevy_poll); explicit action=hevy_backfill (or hevy_poll with force_full/reset_watermark) for a full re-sync",
       "auth": "api-key header; secret hevy-api-key (Secrets Manager us-west-2, JSON {api_key})",
       "read_only": true,
       "modes": {

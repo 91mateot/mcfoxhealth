@@ -34,7 +34,7 @@ Critical for triage: **some breakages no agent can fix.**
 | **Apple Health (HAE)** | Health Auto Export app on Mateo's iPhone POSTs to `/ingest/health` | 🧍 **MATEO ONLY.** iOS-only app, HealthKit data lives on-device. No agent can restart it, re-auth it, or trigger an export. If HAE is silent, the *only* correct action is to tell Mateo. |
 | **Withings** | Webhook → `/ingest/withings` + OAuth refresh | 🤖 Agent (token refresh) |
 | **Strava** | Webhook → `/ingest/strava` + OAuth refresh | 🤖 Agent |
-| **Hevy** | Daily EventBridge poll (`hevy_poll`, 08:30 UTC) pulls the Hevy v1 API | 🤖 Agent |
+| **Hevy** | EventBridge poll (`hevy_poll`, every 15 minutes) pulls the Hevy v1 API | 🤖 Agent |
 | **Nutrition (Bevel)** | ⚠️ **No automated feed exists.** Manual markdown export only. Frozen since 2026-05-09 (98 rows, Apr 25–May 9). | 🧍 Mateo (manual export) |
 
 **Corollary:** "the health data looks wrong" is usually an HAE problem, and HAE problems are Mateo's to fix. Verify freshness (§5) before blaming code.
@@ -1130,7 +1130,7 @@ Expect `Sandbox.Timedout` (§2.7). Re-invoke until date coverage is complete, th
 | Rule | Schedule (UTC) |
 |---|---|
 | `IngestFunctionOAuthCredentialCheck` | `cron(0 8 * * ? *)` daily |
-| `IngestFunctionHevyPoll` | `cron(30 8 * * ? *)` daily |
+| `IngestFunctionHevyPoll` | `cron(12,27,42,57 * * * ? *)` every 15 minutes |
 | `ComputeFunctionDailyBaselines` | `cron(0 9 * * ? *)` daily |
 | `ComputeFunctionWeeklyCorrelations` | `cron(0 13 ? * SUN *)` |
 
