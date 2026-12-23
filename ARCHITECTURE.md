@@ -98,7 +98,7 @@ and `recompute_weekly_volume`.
 
 ## Hevy ingestion data flow (added)
 
-`IngestFunction` runs a daily `hevy_poll` schedule (and an explicit
+`IngestFunction` runs `hevy_poll` every 15 minutes (and an explicit
 `hevy_backfill` action). Per poll:
 
 1. **Exercise-template cache** — `fetch_exercise_templates` (paginated, `pageSize`
