@@ -381,7 +381,7 @@ def test_strava_keeps_cardio_activity():
         if "streams" in url:
             return [{"type": "heartrate", "data": [140] * 600}], 200
         return (
-            {"id": 222, "name": "Morning Run", "sport_type": "Run",
+            {"id": 222, "map": {"polyline": "AA" + "]?" * 11}, "name": "Morning Run", "sport_type": "Run",
              "elapsed_time": 1800, "average_heartrate": 145, "max_heartrate": 165,
              "calories": 300, "start_date_local": "2026-06-30T07:00:00Z"},
             200,
@@ -396,6 +396,8 @@ def test_strava_keeps_cardio_activity():
     assert body.get("strava_id") == "222"
     assert len(t.items) == 1
     assert t.items[0]["type"] == "Run"
+    assert t.items[0]["gps_outdoor"] is True
+    assert "map" not in t.items[0]
     assert t.items[0]["source"] == "strava"
     assert t.items[0]["strain"] > 0
     assert t.items[0]["date"] == "2026-06-30"
@@ -403,3 +405,15 @@ def test_strava_keeps_cardio_activity():
     assert t.items[0]["source_date"] == "2026-06-30"
     assert t.items[0]["source_start_time"] == "2026-06-30T07:00:00Z"
     assert t.items[0]["date_derivation"] == "strava_start_date_local"
+
+
+def test_outdoor_requires_a_real_track():
+    h, _ = _fresh_module()
+    # Synthetic polyline, 12 points about 16 m apart.
+    track = "AA" + "]?" * 11
+    ride = {"sport_type": "Ride", "map": {"summary_polyline": track}}
+    assert h._gps_outdoor(ride)
+    for patch in ({"manual": True}, {"trainer": True}, {"sport_type": "VirtualRide"},
+                  {"map": None}, {"map": {"polyline": "AA" + "??" * 12}},
+                  {"map": {"polyline": track + "!"}}, {"map": {}}):
+        assert not h._gps_outdoor({**ride, **patch})

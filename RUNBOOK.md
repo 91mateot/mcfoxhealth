@@ -1221,3 +1221,6 @@ Update when you:
 Keep entries **specific and falsifiable** — exact field names, exact commands, exact numbers with dates. A vague warning is nearly worthless; "the live API returns `superset_id`, not the spec's `supersets_id`" prevents a real bug.
 
 Related docs: `CLAUDE.md` (stack + conventions) · `ARCHITECTURE.md` + `architecture.json` (data flows) · `HANDOFF.md` (product + API contract) · `SCORING-ALGORITHMSfromClaudeChat.md` (scoring reference).
+
+### Strava outdoor evidence for Titan
+Create and update webhooks derive gps_outdoor from the activity map in memory. Only the boolean enters the workout record. Missing, hidden or short routes can require manual confirmation. No added Strava requests. Preserve the live PRISM reader overlay when packaging Ingest. Verify the reader and webhook after deployment.
