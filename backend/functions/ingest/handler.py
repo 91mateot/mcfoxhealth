@@ -2233,6 +2233,52 @@ def _handle_strava_verify(event):
     return _resp(403, {"error": "verification failed"})
 
 
+def _gps_outdoor(activity):
+    """Keep only a boolean. Fail closed on hidden, malformed or indoor tracks."""
+    if (activity.get("trainer") or activity.get("manual")
+            or activity.get("sport_type", activity.get("type")) not in {
+                "Ride", "GravelRide", "MountainBikeRide", "EBikeRide",
+                "EMountainBikeRide", "Walk", "Hike", "Run", "TrailRun",
+                "NordicSki", "Snowshoe", "Kayaking", "Rowing", "Swim",
+                "Canoeing", "StandUpPaddling", "Handcycle", "Wheelchair"}):
+        return False
+    route = activity.get("map")
+    if not isinstance(route, dict):
+        return False
+    encoded = route.get("polyline") or route.get("summary_polyline")
+    if not isinstance(encoded, str) or not 20 <= len(encoded) <= 1000000:
+        return False
+    import math
+    pos = count = far = 0
+    point = [0, 0]
+    while pos < len(encoded):
+        for axis in (0, 1):
+            value = 0
+            for shift in range(0, 31, 5):
+                if pos >= len(encoded):
+                    return False
+                chunk = ord(encoded[pos]) - 63
+                pos += 1
+                if not 0 <= chunk <= 63:
+                    return False
+                value |= (chunk & 31) << shift
+                if chunk < 32:
+                    break
+            else:
+                return False
+            point[axis] += ~(value >> 1) if value & 1 else value >> 1
+        lat, lon = point
+        if abs(lat) > 9000000 or abs(lon) > 18000000 or (lat == lon == 0):
+            return False
+        if count == 0:
+            y, x = point
+            scale = math.cos(math.radians(y / 100000))
+        elif math.hypot(lat - y, (lon - x) * scale) * 1.11 >= 100:
+            far += 1
+        count += 1
+    return count >= 10 and far >= 3
+
+
 def _handle_strava(event):
     """Process Strava webhook event — fetch activity and compute strain.
 
@@ -2304,6 +2350,7 @@ def _handle_strava(event):
     workout_item = {
         "date": start_date,
         "strava_id": str(obj_id),
+        "gps_outdoor": _gps_outdoor(activity),
         "title": activity.get("name", ""),
         "type": activity.get("sport_type", activity.get("type", "")),
         "dur": round(activity.get("elapsed_time", 0) / 60),

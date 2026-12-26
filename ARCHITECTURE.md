@@ -216,3 +216,5 @@ Offline pytest suite in `backend/tests/`. External HTTP is injected via seams
 needed. Run: `cd backend && .venv/bin/python -m pytest tests --deselect tests/test_api_contract.py`
 (`test_api_contract.py` hits live endpoints; `test_coach_auth.py` needs an
 optional `fastapi` dep — both are known-excluded from the offline run).
+
+Strava ingestion saves optional gps_outdoor for eligible activities with at least ten GPS samples and three at least 100 m from the start. Manual and trainer sessions are excluded. Titan consumes the boolean only.
